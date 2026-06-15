@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>剪刀石頭布</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: rgba(255,255,255,0.95);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+      text-align: center;
+      width: 100%;
+      max-width: 500px;
+    }
+    h1 { font-size: 2rem; color: #333; margin-bottom: 10px; }
+    .rules-toggle {
+      background: none;
+      border: 2px dashed #f5576c;
+      color: #f5576c;
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .rules-toggle:hover { background: #fff0f3; }
+    .rules-box {
+      background: #fff8f9;
+      border: 1px solid #fdd;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 15px;
+      text-align: left;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #555;
+      display: none;
+    }
+    .rules-box.show { display: block; }
+    .rules-box ul { padding-left: 20px; margin: 5px 0; }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #f5576c;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .choices {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 30px 0;
+    }
+    .choice-btn {
+      font-size: 3rem;
+      width: 100px;
+      height: 100px;
+      border: 4px solid transparent;
+      border-radius: 20px;
+      background: #f0f0f0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .choice-btn:hover {
+      background: #e0e0e0;
+      border-color: #f5576c;
+      transform: scale(1.1);
+    }
+    .choice-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .battle-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 30px;
+      margin: 30px 0;
+      min-height: 120px;
+    }
+    .player-side, .computer-side { text-align: center; }
+    .side-label { font-size: 0.9rem; color: #888; margin-bottom: 5px; }
+    .side-icon {
+      font-size: 4rem;
+      line-height: 1.2;
+    }
+    .vs { font-size: 2rem; color: #ccc; font-weight: bold; }
+    .result {
+      font-size: 1.6rem;
+      font-weight: bold;
+      margin: 15px 0;
+      min-height: 50px;
+      padding: 10px;
+      border-radius: 12px;
+    }
+    .win { color: #2ecc71; background: #e8f8f0; }
+    .lose { color: #e74c3c; background: #fde8e8; }
+    .tie { color: #f39c12; background: #fef5e7; }
+    .scores {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin: 15px 0;
+      font-size: 1.1rem;
+    }
+    .scores span { font-weight: bold; }
+    .player-score { color: #2ecc71; }
+    .computer-score { color: #e74c3c; }
+    #reset-btn {
+      padding: 10px 30px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 12px;
+      background: #f5576c;
+      color: #fff;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    #reset-btn:hover { background: #e0455a; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back-link" href="index.html">← 回遊戲選單</a>
+    <h1>✊✋✌️ 剪刀石頭布</h1>
+    <p style="color:#888;">選一個手勢，跟電腦對決！</p>
+
+    <button class="rules-toggle" onclick="toggleRules()">📖 遊戲說明</button>
+    <div class="rules-box" id="rules-box">
+      <strong>規則：</strong>
+      <ul>
+        <li><strong>✊ 石頭</strong> 贏 剪刀，輸 布</li>
+        <li><strong>✋ 布</strong> 贏 石頭，輸 剪刀</li>
+        <li><strong>✌️ 剪刀</strong> 贏 布，輸 石頭</li>
+        <li>點擊按鈕出拳，電腦會隨機出拳</li>
+        <li>每局結束後等 1 秒才能再出拳</li>
+      </ul>
+    </div>
+
+    <div class="battle-area">
+      <div class="player-side">
+        <div class="side-label">你</div>
+        <div class="side-icon" id="player-icon">❓</div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="computer-side">
+        <div class="side-label">電腦</div>
+        <div class="side-icon" id="computer-icon">❓</div>
+      </div>
+    </div>
+
+    <div class="choices">
+      <button class="choice-btn" data-choice="rock">✊</button>
+      <button class="choice-btn" data-choice="paper">✋</button>
+      <button class="choice-btn" data-choice="scissors">✌️</button>
+    </div>
+
+    <div class="result" id="result-text">選一個手勢開始！</div>
+
+    <div class="scores">
+      <div>你：<span class="player-score" id="player-score">0</span></div>
+      <div>電腦：<span class="computer-score" id="computer-score">0</span></div>
+    </div>
+    <button id="reset-btn">🔄 重新開始</button>
+    <div style="margin-top:20px;color:#aaa;font-size:0.85rem;">幼保三丙 81410305</div>
+  </div>
+
+  <script>
+    const choices = ['rock', 'paper', 'scissors'];
+    const emojis = { rock: '✊', paper: '✋', scissors: '✌️' };
+
+    let playerScore = 0;
+    let computerScore = 0;
+    let locked = false;
+
+    const playerIcon = document.getElementById('player-icon');
+    const computerIcon = document.getElementById('computer-icon');
+    const resultText = document.getElementById('result-text');
+    const playerScoreEl = document.getElementById('player-score');
+    const computerScoreEl = document.getElementById('computer-score');
+    const choiceBtns = document.querySelectorAll('.choice-btn');
+
+    function computerChoice() {
+      return choices[Math.floor(Math.random() * 3)];
+    }
+
+    function getResult(player, computer) {
+      if (player === computer) return 'tie';
+      if (
+        (player === 'rock' && computer === 'scissors') ||
+        (player === 'paper' && computer === 'rock') ||
+        (player === 'scissors' && computer === 'paper')
+      ) return 'win';
+      return 'lose';
+    }
+
+    function play(player) {
+      if (locked) return;
+      locked = true;
+      choiceBtns.forEach(b => b.disabled = true);
+
+      const computer = computerChoice();
+      const result = getResult(player, computer);
+
+      playerIcon.textContent = emojis[player];
+      computerIcon.textContent = emojis[computer];
+
+      resultText.className = 'result';
+      if (result === 'win') {
+        resultText.classList.add('win');
+        resultText.textContent = '🎉 你贏了！';
+        playerScore++;
+      } else if (result === 'lose') {
+        resultText.classList.add('lose');
+        resultText.textContent = '😵 你輸了！';
+        computerScore++;
+      } else {
+        resultText.classList.add('tie');
+        resultText.textContent = '🤝 平手！再來一次！';
+      }
+
+      playerScoreEl.textContent = playerScore;
+      computerScoreEl.textContent = computerScore;
+
+      setTimeout(() => {
+        locked = false;
+        choiceBtns.forEach(b => b.disabled = false);
+      }, 1000);
+    }
+
+    function reset() {
+      playerScore = 0;
+      computerScore = 0;
+      playerScoreEl.textContent = '0';
+      computerScoreEl.textContent = '0';
+      playerIcon.textContent = '❓';
+      computerIcon.textContent = '❓';
+      resultText.className = 'result';
+      resultText.textContent = '選一個手勢開始！';
+      locked = false;
+      choiceBtns.forEach(b => b.disabled = false);
+    }
+
+    function toggleRules() {
+      document.getElementById('rules-box').classList.toggle('show');
+    }
+
+    choiceBtns.forEach(btn => {
+      btn.addEventListener('click', () => play(btn.dataset.choice));
+    });
+    document.getElementById('reset-btn').addEventListener('click', reset);
+  </script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>猜數字</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: rgba(255,255,255,0.95);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+      text-align: center;
+      width: 100%;
+      max-width: 480px;
+    }
+    h1 { font-size: 2rem; color: #333; }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 15px;
+      color: #e17055;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .rules-toggle {
+      background: none;
+      border: 2px dashed #e17055;
+      color: #e17055;
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .rules-toggle:hover { background: #fdf0ed; }
+    .rules-box {
+      background: #fdf5f2;
+      border: 1px solid #fadbd8;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      text-align: left;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #555;
+      display: none;
+    }
+    .rules-box.show { display: block; }
+    .rules-box ul { padding-left: 20px; margin: 5px 0; }
+    .range-hint {
+      font-size: 1.2rem;
+      color: #555;
+      margin: 15px 0;
+      font-weight: bold;
+    }
+    .input-area {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .input-area input {
+      width: 140px;
+      padding: 12px 16px;
+      font-size: 1.3rem;
+      text-align: center;
+      border: 3px solid #ddd;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-area input:focus { border-color: #fda085; }
+    .input-area button {
+      padding: 12px 24px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 12px;
+      background: #fda085;
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .input-area button:hover { background: #e17055; }
+    .input-area button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .history {
+      margin: 20px 0;
+      text-align: left;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .history-item {
+      padding: 8px 14px;
+      margin: 5px 0;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    .too-high { background: #fde8e8; color: #e74c3c; }
+    .too-low { background: #e8f8f0; color: #2ecc71; }
+    .correct { background: #fff3cd; color: #e17055; font-weight: bold; }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 10px 0;
+      font-size: 1rem;
+      color: #555;
+    }
+    .stats span { font-weight: bold; color: #333; }
+    #reset-btn {
+      padding: 10px 30px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 12px;
+      background: #e17055;
+      color: #fff;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+    #reset-btn:hover { background: #c95a40; }
+    .error-msg {
+      color: #e74c3c;
+      min-height: 1.5em;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back-link" href="index.html">← 回遊戲選單</a>
+    <h1>🔢 猜數字</h1>
+    <p style="color:#888;">電腦已經想好一個數字，你猜得到嗎？</p>
+
+    <button class="rules-toggle" onclick="toggleRules()">📖 遊戲說明</button>
+    <div class="rules-box" id="rules-box">
+      <strong>規則：</strong>
+      <ul>
+        <li>電腦隨機選了一個 1 ~ 100 之間的數字</li>
+        <li>輸入你的猜測，電腦會提示「太大了」或「太小了」</li>
+        <li>根據提示範圍縮小後繼續猜，直到猜中為止</li>
+        <li>試試看用最少的次數找到答案！</li>
+      </ul>
+    </div>
+
+    <div class="range-hint" id="range-hint">範圍：1 ~ 100</div>
+
+    <div class="input-area">
+      <input type="number" id="guess-input" min="1" max="100" placeholder="輸入數字">
+      <button id="guess-btn">猜！</button>
+    </div>
+    <div class="error-msg" id="error-msg"></div>
+
+    <div class="stats">
+      <div>已猜：<span id="attempts">0</span> 次</div>
+    </div>
+
+    <div class="history" id="history"></div>
+
+    <button id="reset-btn">🔄 新一局</button>
+    <div style="margin-top:20px;color:#aaa;font-size:0.85rem;">幼保三丙 81410305</div>
+  </div>
+
+  <script>
+    let secretNumber;
+    let min = 1;
+    let max = 100;
+    let attempts = 0;
+    let gameOver = false;
+
+    const guessInput = document.getElementById('guess-input');
+    const guessBtn = document.getElementById('guess-btn');
+    const rangeHint = document.getElementById('range-hint');
+    const attemptsEl = document.getElementById('attempts');
+    const historyEl = document.getElementById('history');
+    const errorMsg = document.getElementById('error-msg');
+
+    function newGame() {
+      secretNumber = Math.floor(Math.random() * 100) + 1;
+      min = 1;
+      max = 100;
+      attempts = 0;
+      gameOver = false;
+      attemptsEl.textContent = '0';
+      rangeHint.textContent = '範圍：1 ~ 100';
+      historyEl.innerHTML = '';
+      errorMsg.textContent = '';
+      guessInput.value = '';
+      guessInput.disabled = false;
+      guessBtn.disabled = false;
+      guessInput.focus();
+    }
+
+    function addHistory(guess, hint) {
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      if (hint === 'correct') {
+        div.classList.add('correct');
+        div.textContent = `🎉 ${guess} — 答對了！`;
+      } else if (hint === 'high') {
+        div.classList.add('too-high');
+        div.textContent = `⬆️ ${guess} — 太大了`;
+      } else {
+        div.classList.add('too-low');
+        div.textContent = `⬇️ ${guess} — 太小了`;
+      }
+      historyEl.appendChild(div);
+      historyEl.scrollTop = historyEl.scrollHeight;
+    }
+
+    function guess() {
+      if (gameOver) return;
+      errorMsg.textContent = '';
+
+      const val = parseInt(guessInput.value, 10);
+      if (isNaN(val) || val < 1 || val > 100) {
+        errorMsg.textContent = '請輸入 1 ~ 100 之間的整數！';
+        return;
+      }
+
+      attempts++;
+      attemptsEl.textContent = attempts;
+
+      if (val === secretNumber) {
+        addHistory(val, 'correct');
+        gameOver = true;
+        guessInput.disabled = true;
+        guessBtn.disabled = true;
+        rangeHint.textContent = `🎉 恭喜！就是 ${secretNumber}！你猜了 ${attempts} 次！`;
+      } else if (val > secretNumber) {
+        if (val < max) max = val - 1;
+        addHistory(val, 'high');
+        rangeHint.textContent = `範圍：${min} ~ ${max}`;
+      } else {
+        if (val > min) min = val + 1;
+        addHistory(val, 'low');
+        rangeHint.textContent = `範圍：${min} ~ ${max}`;
+      }
+
+      guessInput.value = '';
+      guessInput.focus();
+    }
+
+    guessInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') guess();
+    });
+
+    guessBtn.addEventListener('click', guess);
+    document.getElementById('reset-btn').addEventListener('click', newGame);
+
+    function toggleRules() {
+      document.getElementById('rules-box').classList.toggle('show');
+    }
+    newGame();
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小朋友遊戲樂園</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #fff;
+      font-size: 3rem;
+      text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: rgba(255,255,255,0.85);
+      font-size: 1.2rem;
+      margin-bottom: 40px;
+    }
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      width: 100%;
+      max-width: 900px;
+    }
+    .game-card {
+      background: rgba(255,255,255,0.95);
+      border-radius: 20px;
+      padding: 30px 20px;
+      text-align: center;
+      text-decoration: none;
+      color: #333;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .game-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    }
+    .game-icon { font-size: 4rem; margin-bottom: 15px; }
+    .game-card h2 { font-size: 1.6rem; margin-bottom: 8px; }
+    .game-card p { color: #666; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <h1>🎮 小朋友遊戲樂園</h1>
+  <p class="subtitle">選一個遊戲來玩吧！</p>
+  <div class="games-grid">
+    <a class="game-card" href="rock-paper-scissors.html">
+      <div class="game-icon">✊✋✌️</div>
+      <h2>剪刀石頭布</h2>
+      <p>跟電腦猜拳，看誰比較厲害！</p>
+    </a>
+    <a class="game-card" href="match-pairs.html">
+      <div class="game-icon">🃏</div>
+      <h2>連連看配對</h2>
+      <p>翻開卡片，找出相同圖案！</p>
+    </a>
+    <a class="game-card" href="guess-number.html">
+      <div class="game-icon">🔢</div>
+      <h2>猜數字</h2>
+      <p>猜猜電腦在想哪個數字？</p>
+    </a>
+  </div>
+
+  <div style="margin-top:50px;background:rgba(255,255,255,0.95);border-radius:20px;padding:30px;max-width:900px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+    <h2 style="color:#333;margin-bottom:15px;">💡 學習心得</h2>
+    <div style="color:#555;line-height:1.8;text-align:left;font-size:0.95rem;">
+      <p>透過使用 HTML 製作遊戲，我學習到網頁設計的基本概念，例如按鈕、圖片及文字的排版方式。當自己設計的遊戲可以順利運作時，讓我很有成就感，也提升了我對程式設計的興趣。</p>
+    </div>
+  </div>
+
+  <div style="margin-top:30px;color:rgba(255,255,255,0.8);font-size:1rem;">幼保三丙 81410305</div>
+</body>
+</html>

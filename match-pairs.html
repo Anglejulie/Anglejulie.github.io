@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>連連看配對</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: rgba(255,255,255,0.95);
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 100%;
+      max-width: 550px;
+    }
+    h1 { font-size: 1.8rem; color: #333; }
+    .rules-toggle {
+      background: none;
+      border: 2px dashed #4ecdc4;
+      color: #4ecdc4;
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 5px;
+    }
+    .rules-toggle:hover { background: #f0fcfb; }
+    .rules-box {
+      background: #f4fdfc;
+      border: 1px solid #b2ebf2;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      text-align: left;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #555;
+      display: none;
+    }
+    .rules-box.show { display: block; }
+    .rules-box ul { padding-left: 20px; margin: 5px 0; }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 15px;
+      color: #4ecdc4;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 15px 0;
+      font-size: 1.1rem;
+      color: #555;
+    }
+    .stats span { font-weight: bold; color: #333; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .card {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      font-size: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: linear-gradient(145deg, #667eea, #764ba2);
+      color: transparent;
+      transition: transform 0.3s, box-shadow 0.3s;
+      user-select: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .card:hover:not(.flipped):not(.matched) {
+      transform: scale(1.05);
+    }
+    .card.flipped, .card.matched {
+      background: #fff;
+      color: #333;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      cursor: default;
+    }
+    .card.matched {
+      background: #d4edda;
+      cursor: default;
+      opacity: 0.7;
+    }
+    #reset-btn {
+      padding: 10px 30px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 12px;
+      background: #4ecdc4;
+      color: #fff;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+    #reset-btn:hover { background: #3dbdb5; }
+    .message {
+      font-size: 1.2rem;
+      font-weight: bold;
+      min-height: 2em;
+      margin: 10px 0;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back-link" href="index.html">← 回遊戲選單</a>
+    <h1>🃏 連連看配對</h1>
+    <p style="color:#888;margin-bottom:5px;">翻開兩張一樣的卡片來配對！</p>
+
+    <button class="rules-toggle" onclick="toggleRules()">📖 遊戲說明</button>
+    <div class="rules-box" id="rules-box">
+      <strong>規則：</strong>
+      <ul>
+        <li>盤面有 16 張蓋著的卡片（8 組相同圖案）</li>
+        <li>點擊翻開兩張卡片，若圖案相同即配對成功</li>
+        <li>若圖案不同，卡片會自動蓋回去</li>
+        <li>用最少的步數把所有卡片配對完成就贏了！</li>
+      </ul>
+    </div>
+
+    <div class="stats">
+      <div>步數：<span id="moves">0</span></div>
+      <div>配對：<span id="pairs">0</span> / 8</div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="message" id="message"></div>
+    <button id="reset-btn">🔄 重新洗牌</button>
+    <div style="margin-top:15px;color:#aaa;font-size:0.85rem;">幼保三丙 81410305</div>
+  </div>
+
+  <script>
+    const emojis = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼'];
+    let cards = [];
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let moves = 0;
+    let lock = false;
+
+    const grid = document.getElementById('grid');
+    const movesEl = document.getElementById('moves');
+    const pairsEl = document.getElementById('pairs');
+    const messageEl = document.getElementById('message');
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function initGame() {
+      const pairs = [...emojis, ...emojis];
+      cards = shuffle(pairs);
+      flippedCards = [];
+      matchedPairs = 0;
+      moves = 0;
+      lock = false;
+      movesEl.textContent = '0';
+      pairsEl.textContent = '0';
+      messageEl.textContent = '';
+      render();
+    }
+
+    function render() {
+      grid.innerHTML = '';
+      cards.forEach((emoji, index) => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.dataset.index = index;
+        div.textContent = emoji;
+        div.addEventListener('click', () => flipCard(index));
+        grid.appendChild(div);
+      });
+    }
+
+    function flipCard(index) {
+      if (lock) return;
+      const cardEl = grid.children[index];
+      if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+      if (flippedCards.length >= 2) return;
+
+      cardEl.classList.add('flipped');
+      flippedCards.push(index);
+
+      if (flippedCards.length === 2) {
+        moves++;
+        movesEl.textContent = moves;
+        checkMatch();
+      }
+    }
+
+    function checkMatch() {
+      lock = true;
+      const [i1, i2] = flippedCards;
+      const match = cards[i1] === cards[i2];
+
+      if (match) {
+        setTimeout(() => {
+          grid.children[i1].classList.add('matched');
+          grid.children[i2].classList.add('matched');
+          matchedPairs++;
+          pairsEl.textContent = matchedPairs;
+          flippedCards = [];
+          lock = false;
+          if (matchedPairs === 8) {
+            messageEl.textContent = `🎉 恭喜！你用了 ${moves} 步完成配對！`;
+          }
+        }, 400);
+      } else {
+        setTimeout(() => {
+          grid.children[i1].classList.remove('flipped');
+          grid.children[i2].classList.remove('flipped');
+          flippedCards = [];
+          lock = false;
+        }, 800);
+      }
+    }
+
+    function toggleRules() {
+      document.getElementById('rules-box').classList.toggle('show');
+    }
+
+    document.getElementById('reset-btn').addEventListener('click', initGame);
+    initGame();
+  </script>
+</body>
+</html>
